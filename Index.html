@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF‑8">
+<title>360° Object Viewer</title>
+<style>
+  body { text-align: center; font-family: sans-serif; background: #f0f0f0; }
+  #viewer { width: 400px; height: 400px; margin: 50px auto;
+    background: #fff; border: 2px solid #ccc; position: relative; user-select: none; }
+  #viewer img { position: absolute; top:0; left:0; width:100%; height:100%; display:none; object-fit: contain; }
+  #viewer img.active { display:block; }
+</style>
+</head><body>
+<h1>Drag to Rotate</h1>
+<div id="viewer"></div>
+<script>
+const images = ['images/angle1.jpg','images/angle2.jpg','images/angle3.jpg','images/angle4.jpg','images/angle5.jpg'];
+const viewer = document.getElementById('viewer');
+let current=0, dragging=false, startX=0;
+images.forEach((src,i)=>{
+  const img=document.createElement('img'); img.src=src;
+  if(i===0) img.classList.add('active');
+  viewer.appendChild(img);
+});
+const frames=viewer.querySelectorAll('img');
+function showFrame(i){
+  frames[current].classList.remove('active');
+  current=(i+frames.length)%frames.length;
+  frames[current].classList.add('active');
+}
+viewer.addEventListener('mousedown', e=>{dragging=true; startX=e.clientX;});
+viewer.addEventListener('mouseup', ()=>dragging=false);
+viewer.addEventListener('mouseleave', ()=>dragging=false);
+viewer.addEventListener('mousemove', e=>{
+  if(!dragging) return;
+  let dx=e.clientX-startX;
+  if(Math.abs(dx)>10){ showFrame(current+(dx>0?1:-1)); startX=e.clientX; }
+});
+viewer.addEventListener('touchstart', e=>startX=e.touches[0].clientX);
+viewer.addEventListener('touchmove', e=>{
+  let dx=e.touches[0].clientX-startX;
+  if(Math.abs(dx)>10){ showFrame(current+(dx>0?1:-1)); startX=e.touches[0].clientX; }
+});
+</script>
+</body></html>
